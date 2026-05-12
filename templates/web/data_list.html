@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}{{ batch }}/{{ category }} — TCIH Studio{% endblock %}
+
+{% block content %}
+<p><a href="/data/">← All categories</a></p>
+<h1>{{ batch }} · {{ category }}</h1>
+<p>Showing {{ shown }} of {{ total }} problems. Click a row to view its parsed TCIH.</p>
+<table class="tbl">
+  <thead><tr><th>#</th><th>Problem (preview)</th><th>Steps</th><th>Answer</th></tr></thead>
+  <tbody>
+  {% for p in problems %}
+    <tr>
+      <td>{{ p.idx }}</td>
+      <td><a href="/data/{{ batch }}/{{ category }}/{{ p.idx }}/">{{ p.preview }}</a></td>
+      <td>{{ p.step_count }}</td>
+      <td><code>{{ p.answer }}</code></td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

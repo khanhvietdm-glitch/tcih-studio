@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}TCIH Studio{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <h1>TCIH Studio</h1>
+  <p class="lead">
+    A visual workbench for mathematical proofs as <strong>typed contextual inference hypergraphs</strong>.
+    Each vertex carries a quadruple <code>(φ, Γ, τ, δ)</code> — formula, open context, sort, discharge flag.
+    Each hyperedge is a rule instance <code>R[σ]</code>. The structural checker runs in polynomial time and
+    pinpoints malformed proofs by error class.
+  </p>
+  <div class="hero-actions">
+    <a class="btn primary" href="/cases/">▶ Open the gallery</a>
+    <a class="btn" href="/data/">▶ Browse datasets</a>
+    <a class="btn ghost" href="/about/">How it works</a>
+  </div>
+</section>
+
+<section class="grid two-col">
+  <div class="card">
+    <h2>Gallery</h2>
+    <p>Hand-crafted derivations covering classical natural deduction, contradiction proofs, induction, and combinatorics — each exercising a different feature of the framework.</p>
+    <ul class="case-list">
+      {% for c in cases %}
+        <li><a href="/cases/{{ c.slug }}/">{{ c.title }}</a></li>
+      {% endfor %}
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>Dataset browser</h2>
+    {% if data_categories %}
+    <p>Each problem's <code>solution[]</code> array is parsed heuristically into a candidate TCIH; the structural checker then runs on the result.</p>
+    <table class="tbl compact">
+      <thead><tr><th>Batch</th><th>Category</th><th>Problems</th><th>Shown</th></tr></thead>
+      <tbody>
+      {% for r in data_categories %}
+        <tr>
+          <td>{{ r.batch }}</td>
+          <td><a href="/data/{{ r.batch }}/{{ r.category }}/">{{ r.category }}</a></td>
+          <td>{{ r.total }}</td>
+          <td>{{ r.shown }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <p class="warn">
+      No dataset detected. Set the <code>TCIH_DATA_ROOT</code> environment variable to a directory containing
+      <code>data_1/</code>…<code>data_N/</code> with JSONL files (each line is <code>{problem, solution[], answer}</code>).
+    </p>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

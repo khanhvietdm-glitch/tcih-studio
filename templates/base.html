@@ -1,0 +1,44 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}TCIH Studio{% endblock %}</title>
+
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.10/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.10/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.10/dist/contrib/auto-render.min.js"
+          onload="renderMathInElement(document.body, {delimiters:[
+              {left:'$$', right:'$$', display:true},
+              {left:'$', right:'$', display:false},
+              {left:'\\(', right:'\\)', display:false},
+              {left:'\\[', right:'\\]', display:true}
+          ]});"></script>
+
+  <script src="https://cdn.jsdelivr.net/npm/cytoscape@3.30.0/dist/cytoscape.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/dagre@0.8.5/dist/dagre.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/cytoscape-dagre@2.5.0/cytoscape-dagre.min.js"></script>
+
+  <link rel="stylesheet" href="{% static 'web/css/style.css' %}">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><a href="/">TCIH&nbsp;Studio</a></div>
+    <nav>
+      <a href="/cases/">Gallery</a>
+      <a href="/data/">Datasets</a>
+      <a href="/about/">About</a>
+    </nav>
+  </header>
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+  <footer>
+    <small>
+      TCIH Studio — a visual workbench for mathematical proofs as typed contextual inference hypergraphs.
+      Structural validation runs in polynomial time; semantic edge validation is delegated to an external oracle.
+    </small>
+  </footer>
+</body>
+</html>

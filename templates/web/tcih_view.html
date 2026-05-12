@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}{{ title }} — TCIH Studio{% endblock %}
+
+{% block content %}
+<p><a href="{{ back_url }}">{{ back_label }}</a></p>
+<h1>{{ title }}</h1>
+<p class="muted">{{ description }}</p>
+
+{% if notice %}<div class="callout">{{ notice }}</div>{% endif %}
+
+<section class="toolbar">
+  <form method="get" class="inline">
+    <span class="lbl">Folding:</span>
+    <a class="chip {% if fold == 'none' %}active{% endif %}" href="?{% if expand %}expand={{ expand }}&{% endif %}{% if inject %}inject={{ inject }}&{% endif %}fold=none">none</a>
+    <a class="chip {% if fold == 'context' %}active sound{% endif %}" href="?{% if expand %}expand={{ expand }}&{% endif %}{% if inject %}inject={{ inject }}&{% endif %}fold=context">context-preserving</a>
+    <a class="chip {% if fold == 'content' %}active risk{% endif %}" href="?{% if expand %}expand={{ expand }}&{% endif %}{% if inject %}inject={{ inject }}&{% endif %}fold=content">content-only (risky)</a>
+  </form>
+
+  <form method="get" class="inline">
+    <span class="lbl">Granularity:</span>
+    <a class="chip {% if not expand %}active{% endif %}" href="?{% if fold %}fold={{ fold }}&{% endif %}{% if inject %}inject={{ inject }}{% endif %}">original</a>
+    <a class="chip {% if expand == 'MP' %}active{% endif %}" href="?{% if fold %}fold={{ fold }}&{% endif %}{% if inject %}inject={{ inject }}&{% endif %}expand=MP">expand MP (ℓ₀=2)</a>
+  </form>
+
+  <form method="get" class="inline">
+    <span class="lbl">Inject error:</span>
+    <a class="chip {% if not inject %}active{% endif %}" href="?{% if fold %}fold={{ fold }}&{% endif %}{% if expand %}expand={{ expand }}{% endif %}">none</a>
+    <a class="chip {% if inject == 'E1' %}active risk{% endif %}" href="?{% if fold %}fold={{ fold }}&{% endif %}{% if expand %}expand={{ expand }}&{% endif %}inject=E1">E1</a>
+    <a class="chip {% if inject == 'E2' %}active risk{% endif %}" href="?{% if fold %}fold={{ fold }}&{% endif %}{% if expand %}expand={{ expand }}&{% endif %}inject=E2">E2</a>
+    <a class="chip {% if inject == 'E3' %}active risk{% endif %}" href="?{% if fold %}fold={{ fold }}&{% endif %}{% if expand %}expand={{ expand }}&{% endif %}inject=E3">E3</a>
+    <a class="chip {% if inject == 'DAG' %}active risk{% endif %}" href="?{% if fold %}fold={{ fold }}&{% endif %}{% if expand %}expand={{ expand }}&{% endif %}inject=DAG">DAG cycle</a>
+  </form>
+</section>
+
+<section class="stats">
+  <div><span class="num">{{ n_vertices }}</span><span class="lbl">vertices</span></div>
+  <div><span class="num">{{ n_hyperedges }}</span><span class="lbl">hyperedges</span></div>
+  <div><span class="num">{{ proof_length_now }}</span><span class="lbl">ℓ (current)</span></div>
+  <div><span class="num">{{ proof_length_original }}</span><span class="lbl">ℓ (original)</span></div>
+  <div class="{% if issues %}bad{% else %}good{% endif %}">
+    <span class="num">{{ issues|length }}</span><span class="lbl">structural issues</span>
+  </div>
+</section>
+
+<section class="grid layout-graph">
+  <div class="card graph-card">
+    <h2>Hypergraph</h2>
+    <div id="cy"></div>
+    <details>
+      <summary>Layout legend</summary>
+      <ul class="legend">
+        <li><span class="dot v"></span> Vertex — label shows the formula φ; tap to reveal Γ and δ.</li>
+        <li><span class="dot hub"></span> Hub — one hyperedge (multi-source); label is the rule schema name.</li>
+        <li><span class="dot dis"></span> Discharged occurrence (δ=dis) shown with a dashed orange border.</li>
+      </ul>
+    </details>
+  </div>
+
+  <div class="card check-card">
+    <h2>Structural checker</h2>
+    {% if issues %}
+      <ul class="issue-list">
+      {% for it in issues %}
+        <li class="issue {{ it.code }}">
+          <span class="badge">{{ it.code }}</span>
+          <strong>{{ it.condition }}</strong>
+          {% if it.edge_id %}<code>@{{ it.edge_id }}</code>{% endif %}
+          <p>{{ it.message }}</p>
+        </li>
+      {% endfor %}
+      </ul>
+    {% else %}
+      <p class="ok">✓ Structurally well-formed and the occurrence DAG is acyclic.</p>
+    {% endif %}
+  </div>
+</section>
+
+<section class="grid two-col">
+  <div class="card">
+    <h2>Vertices — (φ, Γ, τ, δ)</h2>
+    <table class="tbl compact">
+      <thead><tr><th>id</th><th>φ</th><th>Γ</th><th>τ</th><th>δ</th></tr></thead>
+      <tbody>
+      {% for v in vertices %}
+        <tr>
+          <td><code>{{ v.id }}</code></td>
+          <td class="formula">{{ v.content }}</td>
+          <td>{% if v.context %}{{ v.context|join:", " }}{% else %}<em class="muted">∅</em>{% endif %}</td>
+          <td>{{ v.sort }}</td>
+          <td><span class="flag {{ v.discharge }}">{{ v.discharge }}</span></td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="card">
+    <h2>Hyperedges — (S, t, R[σ])</h2>
+    <table class="tbl compact">
+      <thead><tr><th>id</th><th>rule</th><th>σ</th><th>sources</th><th>target</th></tr></thead>
+      <tbody>
+      {% for e in hyperedges %}
+        <tr>
+          <td><code>{{ e.id }}</code></td>
+          <td><strong>{{ e.rule }}</strong></td>
+          <td><code>{{ e.substitution }}</code></td>
+          <td>{% for s in e.sources %}<code>{{ s }}</code>{% if not forloop.last %}, {% endif %}{% endfor %}</td>
+          <td><code>{{ e.target }}</code></td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+{% if extra.raw_problem %}
+<section class="card">
+  <h2>Original problem & solution</h2>
+  <p><strong>Problem:</strong> {{ extra.raw_problem }}</p>
+  <ol class="solution-steps">
+    {% for s in extra.raw_solution %}<li>{{ s }}</li>{% endfor %}
+  </ol>
+  <p><strong>Answer:</strong> <code>{{ extra.raw_answer }}</code></p>
+</section>
+{% endif %}
+
+{{ cy_json|json_script:"cy-data" }}
+<script src="{% static 'web/js/graph.js' %}"></script>
+{% endblock %}

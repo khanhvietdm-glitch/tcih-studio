@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Gallery — TCIH Studio{% endblock %}
+
+{% block content %}
+<h1>Gallery</h1>
+<p>Hand-crafted TCIH derivations. Open one to view its graph, run the structural checker, toggle folding modes, inject errors, or apply granularity refinement.</p>
+<ul class="big-list">
+  {% for c in cases %}
+    <li><a href="/cases/{{ c.slug }}/">{{ c.title }}</a></li>
+  {% endfor %}
+</ul>
+{% endblock %}

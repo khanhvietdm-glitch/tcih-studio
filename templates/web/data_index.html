@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Datasets — TCIH Studio{% endblock %}
+
+{% block content %}
+<h1>Datasets</h1>
+<p>Each row is a JSONL file. Click a category to browse problems; each problem's <code>solution[]</code> is parsed into a candidate TCIH and validated.</p>
+{% if rows %}
+<table class="tbl">
+  <thead><tr><th>Batch</th><th>Category</th><th>Total problems</th><th>Shown</th><th></th></tr></thead>
+  <tbody>
+  {% for r in rows %}
+    <tr>
+      <td>{{ r.batch }}</td>
+      <td>{{ r.category }}</td>
+      <td>{{ r.total }}</td>
+      <td>{{ r.shown }}</td>
+      <td><a class="btn small" href="/data/{{ r.batch }}/{{ r.category }}/">Open</a></td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="warn">No dataset detected. Configure <code>TCIH_DATA_ROOT</code> in <code>tcih_demo/settings.py</code> to point at your JSONL tree.</p>
+{% endif %}
+{% endblock %}

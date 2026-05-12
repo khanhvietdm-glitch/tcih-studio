@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}About — TCIH Studio{% endblock %}
+
+{% block content %}
+<article class="prose">
+  <h1>How TCIH Studio works</h1>
+  <p>TCIH Studio is a visualisation and validation layer for proofs encoded as
+  <strong>Typed Contextual Inference Hypergraphs</strong>. The framework
+  refines the classical proof-DAG / AND–OR-graph model so that every vertex
+  carries enough information to make folding, refinement, and structural
+  error detection precise.</p>
+
+  <h2>Vertices and hyperedges</h2>
+  <p>A vertex is a quadruple <code>(φ, Γ, τ, δ)</code> — a formula, an open
+  context (set of currently-undischarged hypotheses), a sort, and a discharge
+  flag at the occurrence level. A hyperedge <code>(S, t, R[σ])</code> is a
+  multiset of source vertices, a target vertex, and a rule schema instantiated
+  by a substitution.</p>
+
+  <h2>What the checker enforces</h2>
+  <ul>
+    <li><strong>Source matching.</strong> The multiset of source contents must equal the instantiated premises of the rule.</li>
+    <li><strong>Target matching.</strong> The target content must equal the instantiated conclusion.</li>
+    <li><strong>Sort compatibility</strong> between sources, target and the rule.</li>
+    <li><strong>Activation condition</strong> on the open context: <code>Γ_t = (⋃ Γ_s) ∖ Disch(R[σ])</code>.</li>
+    <li><strong>Open-witness requirement</strong>: every discharged formula must appear in some source's open context.</li>
+    <li><strong>Discharge-δ consistency</strong>: discharged sources must have δ=dis post-rule, and a δ=dis vertex cannot be reused as a live source of an unrelated hyperedge.</li>
+    <li><strong>Occurrence-DAG acyclicity</strong>: the temporal occurrence graph must contain no directed cycle.</li>
+  </ul>
+
+  <h2>Folding</h2>
+  <p>Two folding modes are available. <em>Context-preserving</em> folding
+  identifies vertices whose triple <code>(content, context, discharge)</code>
+  coincides — this is always safe. <em>Content-only</em> folding identifies
+  vertices by content alone — generally unsound when discharge-sensitive rules
+  are present; the structural checker exposes the resulting δ-mismatch.</p>
+
+  <h2>Granularity refinement</h2>
+  <p>Replacing a high-level rule with its derivation in a sub-library
+  preserves derivability. The proof length increases monotonically; the
+  <em>Expand MP</em> control in the toolbar shows this concretely by
+  replacing each MP hyperedge with a length-2 chain of generic steps.</p>
+
+  <h2>Error taxonomy</h2>
+  <ul>
+    <li><strong>E1</strong> — missing or wrong premise / target content.</li>
+    <li><strong>E2</strong> — wrong open context (activation condition failure).</li>
+    <li><strong>E3</strong> — discharge without an open witness or discharge-δ inconsistency.</li>
+    <li><strong>E4</strong> — semantically invalid inference. <em>(Requires an external oracle; not run here.)</em></li>
+    <li><strong>DAG</strong> — the occurrence DAG contains a directed cycle.</li>
+  </ul>
+
+  <h2>Scope and limitations</h2>
+  <p>The parser is partial: it converts a step-by-step <code>solution[]</code> array into a candidate TCIH using a generic
+  wildcard rule for each step. Logical rule recovery from natural language is not attempted. Semantic edge validation is
+  deliberately out of scope — the system focuses on the polynomial-time structural side, where errors can be localised
+  with confidence.</p>
+</article>
+{% endblock %}
